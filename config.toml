@@ -1,0 +1,16 @@
+dir = "./testfiles"
+
+[server]
+port = 3000
+
+[categories.left]
+label = "不要"
+dir   = "./sorted/trash"
+
+[categories.right]
+label = "保存"
+dir   = "./sorted/keep"
+
+[categories.down]
+label = "後で見る"
+dir   = "./sorted/later"

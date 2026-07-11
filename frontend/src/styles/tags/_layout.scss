@@ -1,0 +1,31 @@
+@use "../var" as *;
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: $color-bg;
+  color: $color-text;
+}
+
+header {
+  flex: 0 0 auto;
+  padding: 0.5rem calc(0.75rem + env(safe-area-inset-right)) 0.5rem calc(0.75rem + env(safe-area-inset-left));
+  border-bottom: 1px solid $color-border;
+
+  nav {
+    a {
+      font-weight: 700;
+      color: $color-text;
+      text-decoration: none;
+    }
+  }
+}
+
+footer {
+  flex: 0 0 auto;
+  padding: 0.5rem calc(0.75rem + env(safe-area-inset-bottom));
+  text-align: center;
+  color: $color-text-muted;
+  border-top: 1px solid $color-border;
+}

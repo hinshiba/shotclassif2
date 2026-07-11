@@ -1,0 +1,47 @@
+@use "var" as *;
+@use "tags" as *;
+@use "pages/classify" as *;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overflow: hidden; // カードのスワイプで本文をスクロールさせない
+}
+
+// CSS 変数を公開し，Lit コンポーネント（Shadow DOM）から var(--...) で参照する
+:root {
+  color-scheme: dark;
+
+  --color-bg: #{$color-bg};
+  --color-surface: #{$color-surface};
+  --color-surface-raised: #{$color-surface-raised};
+  --color-text: #{$color-text};
+  --color-text-muted: #{$color-text-muted};
+  --color-border: #{$color-border};
+
+  --color-left: #{$color-left};
+  --color-right: #{$color-right};
+  --color-down: #{$color-down};
+  --color-up: #{$color-up};
+  --color-danger: #{$color-danger};
+
+  --card-max-width: #{$card-max-width};
+  --app-max-width: #{$app-max-width};
+  --radius: #{$radius};
+  --gap: #{$gap};
+
+  --breakpoint-tablet: #{$breakpoint-tablet};
+}

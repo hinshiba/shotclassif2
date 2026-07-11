@@ -1,0 +1,22 @@
+{
+  "name": "shotclassif-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:js": "bun build src/main.ts --outdir dist --minify",
+    "build:css": "bunx sass src/styles/style.scss dist/style.css --no-source-map",
+    "build:html": "bun run scripts/copy-html.ts",
+    "build": "bun run build:js && bun run build:css && bun run build:html",
+    "watch:js": "bun build src/main.ts --outdir dist --watch",
+    "watch:css": "bunx sass --watch src/styles/style.scss dist/style.css"
+  },
+  "dependencies": {
+    "lit": "^3.2.1",
+    "@logtape/logtape": "^0.8.2"
+  },
+  "devDependencies": {
+    "sass": "^1.83.0",
+    "typescript": "^5.7.2"
+  }
+}

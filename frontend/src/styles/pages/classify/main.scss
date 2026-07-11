@@ -1,0 +1,26 @@
+@use "../../var" as *;
+
+// 分類ページのコンテナ
+main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: $app-max-width;
+  margin: 0 auto;
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  min-height: 0;
+
+  h1 {
+    padding: 0.5rem 0;
+    font-size: 1rem;
+    color: $color-text-muted;
+  }
+
+  shot-app {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+  }
+}

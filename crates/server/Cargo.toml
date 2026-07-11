@@ -1,0 +1,20 @@
+[package]
+name = "server"
+edition.workspace = true
+version.workspace = true
+
+[[bin]]
+name = "server"
+path = "src/main.rs"
+
+[dependencies]
+domain.workspace = true
+usecase.workspace = true
+adapter-fs.workspace = true
+adapter-web.workspace = true
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["full"] }
+toml = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }

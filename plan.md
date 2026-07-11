@@ -4,6 +4,9 @@
 
 スワイプ操作でファイルを複数フォルダへ振り分けるローカル Web アプリを新規に作る
 
+クライアントはスマホを主対象とする（モバイルファースト，PC でも動くレスポンシブ）
+入力はスワイプ（ポインタ／タッチのドラッグ）のみとする
+
 ## 設計
 
 ### バックエンド
@@ -31,6 +34,9 @@ nd\docs`
 Litを用いる
 
 - ログ: logtape
+- スマホ主対象のモバイルファースト
+  - `touch-action: none`，`env(safe-area-inset-*)`，`dvh` を用いる
+  - スワイプ判定は Pointer Events で一元化する
 
 ## 設定
 
@@ -49,8 +55,18 @@ dir   = "./sorted/trash"
 
 ## API
 
-<!-- 書き直してください -->
-- `/api/`
+いずれも JSON．プレビューのみ画像バイナリを返す．
+
+| Method | Path | 内容 |
+| --- | --- | --- |
+| GET | `/api/config` | `{ "categories": { "left": {"label": "不要"}, ... } }`（存在する方向のみ．`dir` は返さない） |
+| GET | `/api/files` | 分類対象キュー `[{ "id", "name", "kind": "image"｜"other" }]` |
+| GET | `/api/files/{id}/preview` | 画像は長辺 1600px 上限に縮小したバイナリ．非画像は `204` |
+| POST | `/api/files/{id}/classify` | body `{ "direction": "left"｜"right"｜"down" }`．成功 `204`／同名衝突 `409`／不在 `404`／その他 `500`（`{"error": "..."}`） |
+
+- `id` はファイル名を URL-safe にしたもの
+- `up`（後回し）は API を呼ばず，フロントでキュー末尾へ回す
+- 先読み: 次カードの `preview` を先んじて取得する
 
 
 ## ファイル操作
