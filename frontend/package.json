@@ -4,19 +4,20 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build:js": "bun build src/main.ts --outdir dist --minify",
-    "build:css": "bunx sass src/styles/style.scss dist/style.css --no-source-map",
+    "build:js": "bun build src/main.ts --outdir dist --sourcemap=linked",
+    "build:css": "sass src/styles/style.scss dist/style.css --no-source-map",
     "build:html": "bun run scripts/copy-html.ts",
     "build": "bun run build:js && bun run build:css && bun run build:html",
-    "watch:js": "bun build src/main.ts --outdir dist --watch",
-    "watch:css": "bunx sass --watch src/styles/style.scss dist/style.css"
+    "watch:js": "bun build src/main.ts --outdir dist --watch --sourcemap=linked",
+    "watch:css": "sass --watch src/styles/style.scss dist/style.css"
   },
   "dependencies": {
-    "lit": "^3.2.1",
-    "@logtape/logtape": "^0.8.2"
+    "@logtape/logtape": "^2.3.2",
+    "lit": "^3.3.3"
   },
   "devDependencies": {
-    "sass": "^1.83.0",
-    "typescript": "^5.7.2"
+    "sass": "^1.103.1",
+    "typescript": "^7.0.2",
+    "@types/bun": "^1.4.0"
   }
 }

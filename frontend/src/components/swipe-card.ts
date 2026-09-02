@@ -23,7 +23,7 @@ export class SwipeCard extends LitElement {
   private startY = 0;
   private pointerId: number | null = null;
 
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
       width: 100%;
@@ -147,7 +147,7 @@ export class SwipeCard extends LitElement {
 
   // Lit は要素インスタンスを使い回すため，表示するファイルが変わったら
   // ドラッグ状態（飛ばした後の座標など）をリセットして次カードを中央に戻す。
-  protected willUpdate(changed: PropertyValues): void {
+  protected override willUpdate(changed: PropertyValues): void {
     if (changed.has("file")) {
       this.dx = 0;
       this.dy = 0;
@@ -157,7 +157,7 @@ export class SwipeCard extends LitElement {
     }
   }
 
-  render() {
+  override render() {
     const rot = this.dx / 20;
     const transform = `translate(${this.dx}px, ${this.dy}px) rotate(${rot}deg)`;
     const transition = this.dragging ? "none" : "transform 0.25s ease";
@@ -175,9 +175,7 @@ export class SwipeCard extends LitElement {
         <h2>${this.file.name}</h2>
         <figure>${this.renderPreview()}</figure>
         <div class="hints">
-          ${cats.up === undefined
-            ? html`<span class="hint-up ${this.activeDir === "up" ? "active" : ""}">後回し</span>`
-            : nothing}
+          <span class="hint-up ${this.activeDir === "up" ? "active" : ""}">後回し</span>
           ${cats.left
             ? html`<span class="hint-left ${this.activeDir === "left" ? "active" : ""}">${cats.left.label}</span>`
             : nothing}

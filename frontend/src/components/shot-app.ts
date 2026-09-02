@@ -29,7 +29,7 @@ export class ShotApp extends LitElement {
   private previews = new Map<string, string | null>();
   private inflight = new Set<string>();
 
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
       width: 100%;
@@ -82,7 +82,7 @@ export class ShotApp extends LitElement {
     }
   `;
 
-  connectedCallback(): void {
+  override connectedCallback(): void {
     super.connectedCallback();
     void this.load();
   }
@@ -164,7 +164,7 @@ export class ShotApp extends LitElement {
     host?.show(message);
   }
 
-  render() {
+  override render() {
     return html`
       <section class="stage">
         <h2>${this.headline()}</h2>
@@ -188,21 +188,21 @@ export class ShotApp extends LitElement {
     if (this.phase === "error") {
       return html`<div class="message"><p>${this.errorMessage}</p></div>`;
     }
-    if (this.queue.length === 0) {
-      return html`<div class="message"><p>すべて分類しました 🎉</p></div>`;
-    }
     const current = this.queue[0];
     const next = this.queue[1];
+    if (!current) {
+      return html`<div class="message"><p>すべて分類しました 🎉</p></div>`;
+    }
     return html`
       <div class="stack">
         ${next
-          ? html`<swipe-card
+        ? html`<swipe-card
               class="behind"
               .file=${next}
               .previewUrl=${this.previews.get(next.id) ?? null}
               .categories=${this.config.categories}
             ></swipe-card>`
-          : nothing}
+        : nothing}
         <swipe-card
           .file=${current}
           .previewUrl=${this.previews.get(current.id) ?? null}

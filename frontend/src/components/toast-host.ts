@@ -13,7 +13,7 @@ export class ToastHost extends LitElement {
   @state() private toasts: Toast[] = [];
   private seq = 0;
 
-  static styles = css`
+  static override styles = css`
     :host {
       position: fixed;
       left: 50%;
@@ -46,7 +46,7 @@ export class ToastHost extends LitElement {
     }, TOAST_MS);
   }
 
-  render() {
+  override render() {
     return html`${this.toasts.map((t) => html`<p role="alert">${t.message}</p>`)}`;
   }
 }
