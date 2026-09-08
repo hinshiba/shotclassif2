@@ -1,6 +1,11 @@
-import { LitElement, html, css, nothing, type PropertyValues } from "lit";
+import { LitElement, html, css, type PropertyValues } from "lit";
+import { choose } from "lit/directives/choose.js";
 import { customElement, property, state } from "lit/decorators.js";
 import type { AppConfig, Direction, FileItem } from "../api.js";
+import type {
+  Preview,
+  PreviewState,
+} from "./controller/preview-controller.js";
 
 type SwipeDir = Direction | "up";
 
@@ -8,10 +13,16 @@ type SwipeDir = Direction | "up";
 const THRESHOLD_X = 0.22;
 const THRESHOLD_Y = 0.2;
 
+declare global {
+  interface HTMLElementTagNameMap {
+    "swipe-card": SwipeCard;
+  }
+}
+
 @customElement("swipe-card")
 export class SwipeCard extends LitElement {
   @property({ attribute: false }) file!: FileItem;
-  @property({ attribute: false }) previewUrl: string | null = null;
+  @property({ attribute: false }) preview: PreviewState = { status: "pending" };
   @property({ attribute: false }) categories: AppConfig["categories"] = {};
 
   @state() private dx = 0;
@@ -34,13 +45,8 @@ export class SwipeCard extends LitElement {
       position: relative;
       display: flex;
       flex-direction: column;
-      width: 100%;
-      height: 100%;
-      max-width: var(--card-max-width, 28rem);
-      margin: 0 auto;
-      border: 1px solid var(--color-border, #333a47);
-      border-radius: var(--radius, 0.75rem);
-      background: var(--color-surface, #1b1f27);
+      max-width: var(--card-max-width);
+      margin: 0;
       overflow: hidden;
       touch-action: none;
       user-select: none;
@@ -54,11 +60,10 @@ export class SwipeCard extends LitElement {
     }
 
     .card h2 {
-      flex: 0 0 auto;
       padding: 0.5rem 0.75rem;
       font-size: 0.9rem;
       font-weight: 600;
-      color: var(--color-text, #e7e9ee);
+      color: var(--color-text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -70,7 +75,7 @@ export class SwipeCard extends LitElement {
       align-items: center;
       justify-content: center;
       min-height: 0;
-      background: var(--color-bg, #0f1115);
+      background: var(--color-bg);
     }
 
     .card img {
@@ -87,7 +92,7 @@ export class SwipeCard extends LitElement {
       flex-direction: column;
       align-items: center;
       gap: var(--gap, 0.75rem);
-      color: var(--color-text-muted, #9aa2b1);
+      color: var(--color-text-muted);
     }
 
     .placeholder span {
@@ -95,54 +100,6 @@ export class SwipeCard extends LitElement {
       line-height: 1;
     }
 
-    .hints {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-
-    .hints span {
-      position: absolute;
-      padding: 0.25rem 0.6rem;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      background: var(--color-surface-raised, #232833);
-      opacity: 0.35;
-      transition: opacity 0.12s ease, transform 0.12s ease;
-    }
-
-    .hints .hint-left {
-      top: 50%;
-      left: 0.6rem;
-      transform: translateY(-50%);
-      color: var(--color-left, #e5534b);
-    }
-
-    .hints .hint-right {
-      top: 50%;
-      right: 0.6rem;
-      transform: translateY(-50%);
-      color: var(--color-right, #3fb950);
-    }
-
-    .hints .hint-down {
-      bottom: 0.6rem;
-      left: 50%;
-      transform: translateX(-50%);
-      color: var(--color-down, #d29922);
-    }
-
-    .hints .hint-up {
-      top: 0.6rem;
-      left: 50%;
-      transform: translateX(-50%);
-      color: var(--color-up, #58a6ff);
-    }
-
-    .hints span.active {
-      opacity: 1;
-    }
   `;
 
   // Lit は要素インスタンスを使い回すため，表示するファイルが変わったら
@@ -162,7 +119,6 @@ export class SwipeCard extends LitElement {
     const transform = `translate(${this.dx}px, ${this.dy}px) rotate(${rot}deg)`;
     const transition = this.dragging ? "none" : "transform 0.25s ease";
     const style = `transform:${transform};transition:${transition};`;
-    const cats = this.categories;
     return html`
       <article
         class="card ${this.dragging ? "dragging" : ""}"
@@ -174,29 +130,37 @@ export class SwipeCard extends LitElement {
       >
         <h2>${this.file.name}</h2>
         <figure>${this.renderPreview()}</figure>
-        <div class="hints">
-          <span class="hint-up ${this.activeDir === "up" ? "active" : ""}">後回し</span>
-          ${cats.left
-            ? html`<span class="hint-left ${this.activeDir === "left" ? "active" : ""}">${cats.left.label}</span>`
-            : nothing}
-          ${cats.right
-            ? html`<span class="hint-right ${this.activeDir === "right" ? "active" : ""}">${cats.right.label}</span>`
-            : nothing}
-          ${cats.down
-            ? html`<span class="hint-down ${this.activeDir === "down" ? "active" : ""}">${cats.down.label}</span>`
-            : nothing}
-        </div>
       </article>
     `;
   }
 
   private renderPreview() {
-    if (this.file.kind === "image" && this.previewUrl) {
-      return html`<img src=${this.previewUrl} alt=${this.file.name}>`;
+    const p = this.preview;
+    switch (p.status) {
+      case "ready":
+        return this.renderReady(p.preview);
+      case "none":
+        return this.renderPlaceholder("📄");
+      case "error":
+        return this.renderPlaceholder("⚠");
+      default:
+        return this.renderPlaceholder("…");
     }
+  }
+
+  // mime に応じて描画を切り替える。対応拡張子を増やすときはここへ分岐を足す。
+  private renderReady(preview: Preview) {
+    return choose(
+      preview.mime.split("/")[0],
+      [["image", () => html`<img src=${preview.url} alt=${this.file.name}>`]],
+      () => this.renderPlaceholder("📄"),
+    );
+  }
+
+  private renderPlaceholder(icon: string) {
     return html`
       <div class="placeholder">
-        <span>📄</span>
+        <span>${icon}</span>
         <p>${this.file.name}</p>
       </div>
     `;
@@ -277,8 +241,4 @@ export class SwipeCard extends LitElement {
   }
 }
 
-declare global {
-  interface HTMLElementTagNameMap {
-    "swipe-card": SwipeCard;
-  }
-}
+

@@ -24,8 +24,8 @@ header {
 
 footer {
   flex: 0 0 auto;
-  padding: 0.5rem calc(0.75rem + env(safe-area-inset-bottom));
-  text-align: center;
-  color: $color-text-muted;
+  padding: env(safe-area-inset-bottom);
   border-top: 1px solid $color-border;
+  text-align: center;
+  font-size: 0.8rem;
 }

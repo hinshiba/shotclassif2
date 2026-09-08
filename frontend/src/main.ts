@@ -1,8 +1,4 @@
-import { setupLogging, log } from "./logger.js";
+import "./logger";
 
-// ログを初期化してからコンポーネントを登録する。
-// shot-app は接続時に読み込みログを出すため、先に logtape を構成しておく。
-await setupLogging();
-log.info("フロントエンド起動");
-
-await import("./components/shot-app.js");
+// コンポーネントはloggerより後に読み込む必要あり
+import "./components/shot-app";

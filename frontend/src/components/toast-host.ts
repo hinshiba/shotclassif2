@@ -30,11 +30,9 @@ export class ToastHost extends LitElement {
     p {
       margin: 0;
       padding: 0.6rem 0.9rem;
-      border-radius: var(--radius, 0.75rem);
-      background: var(--color-danger, #e5534b);
+      background: var(--color-danger);
       color: #fff;
       font-size: 0.9rem;
-      box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.4);
     }
   `;
 
