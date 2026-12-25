@@ -1,0 +1,12 @@
+dir = "D:/programs/_AI/ComfyUI/output"
+
+[server]
+port = 3000
+
+[categories.left]
+label = "delete"
+dir = "D:/dev/shotclassif2/d"
+
+[categories.right]
+label = "keep"
+dir = "D:/dev/shotclassif2/keep"

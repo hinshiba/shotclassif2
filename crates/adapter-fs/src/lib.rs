@@ -106,9 +106,7 @@ impl FileRepository for FsFileRepository {
     fn load_preview(&self, id: &str) -> Result<Option<Preview>, DomainError> {
         let path = self.resolve(id)?;
 
-        if !path.is_file() {
-            return Err(DomainError::NotFound);
-        }
+        path.is_file().ok_or(DomainError::NotFound)?;
 
         if kind_from_ext(&path) != FileKind::Image {
             return Ok(None);
@@ -153,9 +151,7 @@ impl FileRepository for FsFileRepository {
 
     fn move_file(&self, id: &str, category: &Category) -> Result<(), DomainError> {
         let src = self.resolve(id)?;
-        if !src.is_file() {
-            return Err(DomainError::NotFound);
-        }
+        src.is_file().ok_or(DomainError::NotFound)?;
 
         let file_name = src
             .file_name()

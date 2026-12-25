@@ -1,6 +1,5 @@
 @use "var" as *;
 @use "tags" as *;
-@use "pages/classify" as *;
 
 *,
 *::before,
@@ -11,14 +10,11 @@
 }
 
 html {
+  height: 100%;
   font-family: system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
-}
-
-body {
-  overflow: hidden; // カードのスワイプで本文をスクロールさせない
 }
 
 // CSS 変数を公開し，Lit コンポーネント（Shadow DOM）から var(--...) で参照する
@@ -38,9 +34,13 @@ body {
   --color-up: #{$color-up};
   --color-danger: #{$color-danger};
 
+  --space-xs: #{$space-xs};
+  --space-sm: #{$space-sm};
+  --space-md: #{$space-md};
+  --space-lg: #{$space-lg};
+
   --card-max-width: #{$card-max-width};
   --app-max-width: #{$app-max-width};
-  --gap: #{$gap};
 
   --breakpoint-tablet: #{$breakpoint-tablet};
 }

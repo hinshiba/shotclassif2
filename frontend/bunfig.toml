@@ -1,0 +1,11 @@
+[fmt]
+sortImports = true
+
+# TSとHTMLはタブ，SCSSとJSONは既定の空白2つで揃える
+[[fmt.overrides]]
+files = ["*.ts", "*.html"]
+options = { useTabs = true }
+
+[lint]
+# no-floating-promisesなど，型情報を要する規則も有効にする
+typeAware = true

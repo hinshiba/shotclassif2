@@ -50,14 +50,25 @@ function apiError(
 	return err(new ApiError(failure, method, path, { cause }));
 }
 
+/**
+ * API を呼び出す
+ * bodyを渡した場合のみ JSON として送信する
+ */
 export function fetchApi(
 	path: string,
 	method: "get" | "post",
 	signal: AbortSignal,
+	body?: unknown,
 ): Promise<ApiResult<Response>> {
 	return fetch(path, {
 		method,
 		signal: AbortSignal.any([signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]),
+		...(body === undefined
+			? {}
+			: {
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify(body),
+				}),
 	}).then(
 		async (res) => {
 			if (!res.ok) {

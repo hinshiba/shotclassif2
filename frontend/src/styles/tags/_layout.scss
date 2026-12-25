@@ -1,30 +1,33 @@
 @use "../var" as *;
 
+// header と main は shot-app の Shadow DOM 内にあるため
+// ここではなく shot-app の static styles で定義する
+
+// ビューポートに固定し，スクロールもオーバースクロールも起こさない．
+// 少しでも動く余地があると，そちらがスワイプのポインタ操作を吸ってしまう．
 body {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
   background: $color-bg;
   color: $color-text;
+  // 端末のダブルタップズーム待ちを消す．スワイプ面の touch-action: none と合成される
+  touch-action: manipulation;
 }
 
-header {
-  flex: 0 0 auto;
-  padding: 0.5rem calc(0.75rem + env(safe-area-inset-right)) 0.5rem calc(0.75rem + env(safe-area-inset-left));
-  border-bottom: 1px solid $color-border;
-
-  nav {
-    a {
-      font-weight: 700;
-      color: $color-text;
-      text-decoration: none;
-    }
-  }
+shot-app {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
 }
 
 footer {
   flex: 0 0 auto;
-  padding: env(safe-area-inset-bottom);
+  padding: $space-sm calc(#{$space-md} + env(safe-area-inset-right))
+    calc(#{$space-sm} + env(safe-area-inset-bottom))
+    calc(#{$space-md} + env(safe-area-inset-left));
   border-top: 1px solid $color-border;
   text-align: center;
   font-size: 0.8rem;

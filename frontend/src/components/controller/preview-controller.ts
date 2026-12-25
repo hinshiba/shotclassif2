@@ -1,5 +1,6 @@
 import { getLogger } from "@logtape/logtape";
 import type { ReactiveController, ReactiveControllerHost } from "lit";
+
 import type { FileItem } from "../../api";
 import { type ApiError, fetchApi } from "../../util/fetchapi";
 
@@ -13,10 +14,21 @@ export type Preview = {
 
 /** ファイルのプレビュー取得状態 */
 export type PreviewState =
-	| { readonly status: "pending"; readonly ac: AbortController }
+	| { readonly status: "pending" }
 	| { readonly status: "ready"; readonly preview: Preview }
 	| { readonly status: "none" }
 	| { readonly status: "error"; readonly error: ApiError };
+
+/**
+ * #states が保持する内部状態
+ * pending のみ中断用の AbortController を伴う
+ */
+type PreviewEntry =
+	| { readonly status: "pending"; readonly ac: AbortController }
+	| Exclude<PreviewState, { readonly status: "pending" }>;
+
+/** 取得中・未着手を表す公開状態．参照を安定させるため定数にする */
+const PENDING: PreviewState = Object.freeze({ status: "pending" });
 
 export type PreviewControllerOptions = {
 	/** 監視対象のキュー */
@@ -28,7 +40,7 @@ export type PreviewControllerOptions = {
 
 /**
  * プレビューを取得するコントローラ
- * GET /files/:id/preview を並列数と先読み数に応じて取得し，Object URL の寿命を管理する．
+ * GET /files/:id/preview を先読み数に応じて取得し，Object URL の寿命を管理する．
  */
 export class PreviewController implements ReactiveController {
 	readonly #host: ReactiveControllerHost;
@@ -40,7 +52,7 @@ export class PreviewController implements ReactiveController {
 	readonly #lookahead: number;
 
 	/** プレビューの取得状況 */
-	readonly #states = new Map<string, PreviewState>();
+	readonly #states = new Map<string, PreviewEntry>();
 
 	constructor(
 		host: ReactiveControllerHost,
@@ -54,18 +66,18 @@ export class PreviewController implements ReactiveController {
 		this.#lookahead = Math.max(1, options.lookahead);
 	}
 
-	/** プレビュー取得状態を取得する */
-	stateOf(id: string): PreviewState | undefined {
-		return this.#states.get(id);
+	/** プレビュー取得状態を取得する．未着手・取得中はいずれも pending を返す */
+	stateOf(id: string): PreviewState {
+		const entry = this.#states.get(id);
+		if (entry === undefined || entry.status === "pending") return PENDING;
+		return entry;
 	}
 
 	/** キュー先頭のプレビュー取得状態 */
-	get current(): PreviewState | undefined {
+	get current(): PreviewState {
 		// 空文字列を渡してstateOfに存在しないIdを指定した時と同じ挙動にする
 		return this.stateOf(this.#queue()[0]?.id ?? "");
 	}
-
-	hostConnected(): void {}
 
 	// キューの先頭を取得し処理する
 	hostUpdate(): void {
@@ -79,7 +91,7 @@ export class PreviewController implements ReactiveController {
 		// 不要になったプレビューを解放
 		for (const [id, state] of this.#states) {
 			if (window.has(id)) continue;
-			clearPreviewStatus(state);
+			clearPreviewEntry(state);
 			this.#states.delete(id);
 		}
 
@@ -93,7 +105,7 @@ export class PreviewController implements ReactiveController {
 
 	hostDisconnected(): void {
 		for (const state of this.#states.values()) {
-			clearPreviewStatus(state);
+			clearPreviewEntry(state);
 		}
 		this.#states.clear();
 	}
@@ -111,7 +123,7 @@ export class PreviewController implements ReactiveController {
 			);
 	}
 
-	async #fetchPreview(id: string, signal: AbortSignal): Promise<PreviewState> {
+	async #fetchPreview(id: string, signal: AbortSignal): Promise<PreviewEntry> {
 		const r = await fetchApi(
 			`${this.#apiBase}/files/${id}/preview`,
 			"get",
@@ -138,12 +150,12 @@ export class PreviewController implements ReactiveController {
 	}
 
 	/** 取得結果を状態へ反映する． */
-	#settle(id: string, ac: AbortController, result: PreviewState): void {
-		// pendingのときのみ更新する
+	#settle(id: string, ac: AbortController, result: PreviewEntry): void {
+		// 同じリクエストがpendingのときのみ更新する
 		const previousStat = this.#states.get(id);
-		if (previousStat?.status !== "pending" || previousStat?.ac !== ac) {
+		if (previousStat?.status !== "pending" || previousStat.ac !== ac) {
 			this.#log.debug("GET /files/:id/preview, but already old request.");
-			clearPreviewStatus(result);
+			clearPreviewEntry(result);
 			return;
 		}
 
@@ -157,7 +169,7 @@ export class PreviewController implements ReactiveController {
 }
 
 /** プレビューを解放する */
-function clearPreviewStatus(state: PreviewState): void {
+function clearPreviewEntry(state: PreviewEntry): void {
 	if (state.status === "ready") URL.revokeObjectURL(state.preview.url);
 	else if (state.status === "pending") state.ac.abort();
 	// それ以外ならなにもしない

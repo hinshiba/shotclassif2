@@ -27,10 +27,6 @@ Woekspaceで分ける
 
 bunでSCSS, TSをビルド
 
-HTML, CSSガイドライン
-`C:\Users\haruh\Dev\_circle\document-uploader\fronte
-nd\docs`
-
 Litを用いる
 
 - ログ: logtape
@@ -57,17 +53,16 @@ dir   = "./sorted/trash"
 
 いずれも JSON．プレビューのみ画像バイナリを返す．
 
-| Method | Path | 内容 |
-| --- | --- | --- |
-| GET | `/api/config` | `{ "categories": { "left": {"label": "不要"}, ... } }`（存在する方向のみ．`dir` は返さない） |
-| GET | `/api/files` | 分類対象キュー `[{ "id", "name", "kind": "image"｜"other" }]` |
-| GET | `/api/files/{id}/preview` | 画像は長辺 1600px 上限に縮小したバイナリ．非画像は `204` |
-| POST | `/api/files/{id}/classify` | body `{ "direction": "left"｜"right"｜"down" }`．成功 `204`／同名衝突 `409`／不在 `404`／その他 `500`（`{"error": "..."}`） |
+| Method | Path                       | 内容                                                                                                                        |
+| ------ | -------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/config`              | `{ "categories": { "left": {"label": "不要"}, ... } }`（存在する方向のみ．`dir` は返さない）                                |
+| GET    | `/api/files`               | 分類対象キュー `[{ "id", "name", "kind": "image"｜"other" }]`                                                               |
+| GET    | `/api/files/{id}/preview`  | 画像は長辺 1600px 上限に縮小したバイナリ．非画像は `204`                                                                    |
+| POST   | `/api/files/{id}/classify` | body `{ "direction": "left"｜"right"｜"down" }`．成功 `204`／同名衝突 `409`／不在 `404`／その他 `500`（`{"error": "..."}`） |
 
 - `id` はファイル名を URL-safe にしたもの
 - `up`（後回し）は API を呼ばず，フロントでキュー末尾へ回す
 - 先読み: 次カードの `preview` を先んじて取得する
-
 
 ## ファイル操作
 
@@ -76,13 +71,11 @@ dir   = "./sorted/trash"
 - 同一ボリューム前提でよい
 - 失敗時はフロントエンドにトースト通知
 
-
 ## パフォーマンスと先読み
 
 - 画像である場合は長辺 1600px 程度を上限に縮小
 - 画像以外はTODO
 - 先読みすること
-
 
 ## ビルド
 

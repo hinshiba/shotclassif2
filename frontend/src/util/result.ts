@@ -9,5 +9,5 @@ export function err<E>(error: E): { ok: false; error: E } {
 }
 
 /** ResultをPromiseへ変換する */
-export const unwrap = <T, E>(r: Result<T, E>): Promise<T> =>
+export const unwrap = <T, E extends Error>(r: Result<T, E>): Promise<T> =>
 	r.ok ? Promise.resolve(r.value) : Promise.reject(r.error);
